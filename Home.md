@@ -32,4 +32,4 @@ While those are very different questions, and how you answer them differ each ti
 Please refer to [ARCHITECTURE.md](https://github.com/tmkn/packageanalyzer/blob/master/ARCHITECTURE.md) for a more in depth technical explanation.
 
 ### Tutorial
-todo You can check this tutorial for how to use the packageanalyzer API to check for postinstall scripts
+You can check this [tutorial](https://github.com/tmkn/packageanalyzer/wiki/Using-Custom-Reports) for how to use the packageanalyzer API

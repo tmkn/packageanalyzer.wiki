@@ -196,3 +196,43 @@ So here we see, that installing `@okta/okta-auth-js` will also install `core-js-
 npm config set ignore-scripts true
 yarn config set ignore-scripts true
 ```
+
+## Bonus
+Now that we know which packages contain a `postinstall` script it would be nice to know how they got introduced aka print the dependency path.
+
+As always the packageanalyzer got you covered. `pkgData` contains a `parent` field which points to the parent dependency (it's `undefined` for the top level package).
+
+So to get the path we just need to follow the `parent` and collect the package name until `parent` is undefined.
+
+So we will add a new method `path` to our `PostinstallReport` class that returns the dependency path as a string like `dep1@version → dep2@version → ...`:
+```javascript
+    path(pkg) {
+        let current = pkg;
+        let parents = [pkg.fullName];
+
+        while (current.parent) {
+            parents.push(current.parent.fullName);
+
+            current = current.parent;
+        }
+
+        return parents.reverse().join(` → `);
+    }
+```
+
+Then we just call it here:
+```javascript
+            if (postinstallData) {
+                postinstallPackages.set(this.path(pkg), postinstallData);
+            }
+```
+
+If we now run the script again it will print the following:
+```
+Postinstall scripts in the dependency tree of @okta/okta-auth-js@5.1.0: 2
+@okta/okta-auth-js@5.1.0 → @okta/okta-idx-js@0.17.0 → @babel/runtime-corejs3@7.14.0 → core-js-pure@3.14.0: "node -e "try{require('./postinstall')}catch(e){}""
+@okta/okta-auth-js@5.1.0 → core-js@3.14.0: "node -e "try{require('./postinstall')}catch(e){}""
+
+```
+
+Now we can see which packages contain a `postinstall` script and how they got introduced in the dependency tree.
